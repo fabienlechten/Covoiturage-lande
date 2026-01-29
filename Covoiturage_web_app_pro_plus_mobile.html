@@ -1,0 +1,2429 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Covoiturage — Pro Dashboard (Web)</title>
+  <meta name="color-scheme" content="dark light">
+  <style>
+    /* =========
+       Theme tokens (Dark default)
+    ========= */
+    :root{
+      --bg0:#070b14;
+      --bg1:#0b1224;
+      --panel: rgba(255,255,255,.06);
+      --panel2: rgba(255,255,255,.04);
+      --stroke: rgba(255,255,255,.10);
+      --stroke2: rgba(255,255,255,.14);
+      --text:#eaf0ff;
+      --muted:#9bb0d7;
+      --accent:#6aa6ff;
+      --accent2:#9b7bff;
+      --ok:#32d583;
+      --warn:#fbbf24;
+      --bad:#ff5a5f;
+      --shadow: 0 18px 42px rgba(0,0,0,.45);
+      --radius:18px;
+      --radius2:14px;
+      --tap:44px;
+      --mono: ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      --bgGradient:
+        radial-gradient(900px 700px at 20% 0%, rgba(106,166,255,.22) 0%, rgba(106,166,255,0) 60%),
+        radial-gradient(900px 700px at 90% 10%, rgba(155,123,255,.18) 0%, rgba(155,123,255,0) 60%),
+        radial-gradient(1200px 900px at 50% 110%, rgba(50,213,131,.10) 0%, rgba(50,213,131,0) 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    /* Light theme overrides */
+    body[data-theme="light"]{
+      --bg0:#f3f6ff;
+      --bg1:#ffffff;
+      --panel: rgba(0,0,0,.05);
+      --panel2: rgba(0,0,0,.035);
+      --stroke: rgba(0,0,0,.10);
+      --stroke2: rgba(0,0,0,.14);
+      --text:#0b1224;
+      --muted:#4b5e86;
+      --shadow: 0 18px 40px rgba(0,0,0,.12);
+      --bgGradient:
+        radial-gradient(900px 700px at 20% 0%, rgba(106,166,255,.16) 0%, rgba(106,166,255,0) 60%),
+        radial-gradient(900px 700px at 90% 10%, rgba(155,123,255,.12) 0%, rgba(155,123,255,0) 60%),
+        radial-gradient(1200px 900px at 50% 110%, rgba(50,213,131,.10) 0%, rgba(50,213,131,0) 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    *{box-sizing:border-box}
+    html, body{height:100%}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color:var(--text);
+      background: var(--bgGradient);
+      overflow-x:hidden;
+    }
+
+    /* subtle animated glow */
+    .glow{
+      position:fixed; inset:-40vmax;
+      background:
+        conic-gradient(from 180deg,
+          rgba(106,166,255,.12),
+          rgba(155,123,255,.10),
+          rgba(50,213,131,.08),
+          rgba(106,166,255,.12));
+      filter: blur(80px);
+      animation: spin 14s linear infinite;
+      z-index:-1;
+      opacity:.55;
+      pointer-events:none;
+    }
+    body[data-theme="light"] .glow{opacity:.35}
+    @keyframes spin{to{transform: rotate(360deg)}}
+
+    /* Layout */
+    .app{
+      display:grid;
+      grid-template-columns: 290px 1fr;
+      min-height:100vh;
+    }
+    @media(max-width:980px){
+      .app{grid-template-columns: 1fr;}
+    }
+
+    /* Sidebar */
+    .sidebar{
+      position:sticky; top:0;
+      height:100vh;
+      padding: 18px 14px;
+      border-right: 1px solid var(--stroke);
+      background: rgba(0,0,0,.10);
+      backdrop-filter: blur(12px);
+    }
+    body[data-theme="light"] .sidebar{background: rgba(255,255,255,.55)}
+    @media(max-width:980px){
+      .sidebar{
+        position:static;
+        height:auto;
+        border-right:none;
+        border-bottom:1px solid var(--stroke);
+      }
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      padding: 10px 10px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, var(--panel), var(--panel2));
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+    }
+    .logo{
+      width:38px; height:38px;
+      border-radius: 14px;
+      background:
+        radial-gradient(16px 16px at 30% 30%, rgba(255,255,255,.35) 0%, rgba(255,255,255,0) 70%),
+        linear-gradient(135deg, rgba(106,166,255,.85), rgba(155,123,255,.85));
+      box-shadow: 0 10px 24px rgba(106,166,255,.20);
+      display:grid; place-items:center;
+      border: 1px solid rgba(255,255,255,.18);
+    }
+    body[data-theme="light"] .logo{border-color: rgba(0,0,0,.10)}
+    .logo svg{opacity:.92}
+    .brand h1{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.2px;
+      line-height:1.15;
+    }
+    .brand .sub{
+      margin-top:4px;
+      color: var(--muted);
+      font-size:11px;
+      line-height:1.2;
+    }
+    .nav{
+      margin-top:14px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .navbtn{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-height: var(--tap);
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      cursor:pointer;
+      user-select:none;
+      font-weight:750;
+      font-size:13px;
+      transition: transform .08s ease, border-color .08s ease, background .08s ease;
+    }
+    body[data-theme="light"] .navbtn{background: rgba(255,255,255,.65)}
+    .navbtn:hover{border-color: var(--stroke2); background: rgba(255,255,255,.05);}
+    body[data-theme="light"] .navbtn:hover{background: rgba(255,255,255,.80)}
+    .navbtn:active{transform: translateY(1px);}
+    .navbtn.active{
+      border-color: rgba(106,166,255,.55);
+      background: linear-gradient(180deg, rgba(106,166,255,.16), rgba(155,123,255,.10));
+    }
+    body[data-theme="light"] .navbtn.active{
+      background: linear-gradient(180deg, rgba(106,166,255,.20), rgba(155,123,255,.10));
+    }
+    .navbtn .icon{
+      width:18px; height:18px;
+      opacity:.92;
+      flex: 0 0 auto;
+    }
+    body[data-theme="light"] .navbtn .icon{opacity:.95}
+    .navbtn .meta{
+      margin-left:auto;
+      color: var(--muted);
+      font-weight:800;
+      font-size:12px;
+    }
+
+    .sideactions{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .btn{
+      min-height: var(--tap);
+      border-radius: 14px;
+      border: 1px solid var(--stroke2);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      font-weight:850;
+      padding: 10px 12px;
+      cursor:pointer;
+      transition: transform .08s ease, border-color .08s ease, background .08s ease;
+    }
+    body[data-theme="light"] .btn{background: rgba(255,255,255,.72)}
+    .btn:hover{border-color: rgba(106,166,255,.35); background: rgba(255,255,255,.07);}
+    body[data-theme="light"] .btn:hover{background: rgba(255,255,255,.90)}
+    .btn:active{transform: translateY(1px);}
+    .btn.primary{
+      border-color: rgba(106,166,255,.55);
+      background: rgba(106,166,255,.14);
+    }
+    body[data-theme="light"] .btn.primary{background: rgba(106,166,255,.18)}
+    .btn.danger{
+      border-color: rgba(255,90,95,.55);
+      background: rgba(255,90,95,.12);
+    }
+    body[data-theme="light"] .btn.danger{background: rgba(255,90,95,.10)}
+    .btn.mini{
+      min-height: 36px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .sidehint{
+      margin-top:12px;
+      padding: 12px;
+      border-radius: 16px;
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.10);
+      color: var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+    body[data-theme="light"] .sidehint{background: rgba(255,255,255,.65)}
+    .kbd{
+      font-family: var(--mono);
+      font-size:11px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      color: inherit;
+      display:inline-block;
+      margin: 0 2px;
+    }
+
+    /* Main content */
+    .main{
+      padding: 18px 18px 30px;
+    }
+    @media(max-width:980px){
+      .main{padding: 14px;}
+    }
+
+    .topbar{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom: 14px;
+    }
+    .topbar h2{
+      margin:0;
+      font-size: 18px;
+      letter-spacing:.2px;
+    }
+    .topbar .subtitle{
+      margin-top:6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.3;
+    }
+    .status{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-size:12px;
+      font-weight:850;
+      white-space:nowrap;
+    }
+    body[data-theme="light"] .pill{background: rgba(255,255,255,.72)}
+    .pill.ok{
+      border-color: rgba(50,213,131,.45);
+      background: rgba(50,213,131,.10);
+      color: color-mix(in srgb, var(--text) 75%, var(--ok));
+    }
+    .pill.bad{
+      border-color: rgba(255,90,95,.45);
+      background: rgba(255,90,95,.10);
+      color: color-mix(in srgb, var(--text) 75%, var(--bad));
+    }
+    .pill.warn{
+      border-color: rgba(251,191,36,.45);
+      background: rgba(251,191,36,.10);
+      color: color-mix(in srgb, var(--text) 75%, var(--warn));
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media(min-width:1050px){
+      .grid.cols2{grid-template-columns: 1fr 1fr;}
+      .grid.cols3{grid-template-columns: 1.2fr 1fr 1fr;}
+    }
+
+    .card{
+      border-radius: var(--radius);
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, var(--panel), var(--panel2));
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .card h3{
+      margin:0 0 10px;
+      font-size: 14px;
+      letter-spacing:.2px;
+    }
+    .muted{color:var(--muted); font-size:12px; line-height:1.35;}
+    .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+    .row > *{flex:1}
+    .field label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px;}
+    input, select, textarea{
+      width:100%;
+      min-height: var(--tap);
+      border-radius: 14px;
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.14);
+      color: var(--text);
+      padding: 10px 12px;
+      outline:none;
+      transition: border-color .08s ease, background .08s ease;
+    }
+    body[data-theme="light"] input,
+    body[data-theme="light"] select,
+    body[data-theme="light"] textarea{background: rgba(255,255,255,.80)}
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(106,166,255,.55);
+      background: rgba(0,0,0,.18);
+    }
+    body[data-theme="light"] input:focus,
+    body[data-theme="light"] select:focus,
+    body[data-theme="light"] textarea:focus{background: rgba(255,255,255,.95)}
+    input[type="number"]{text-align:right}
+
+    .checkboxes{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:10px;
+      margin-top: 8px;
+    }
+    @media(max-width:900px){.checkboxes{grid-template-columns: 1fr 1fr;}}
+    .chk{
+      display:flex; align-items:center; gap:10px;
+      min-height: var(--tap);
+      padding: 10px 12px;
+      border-radius: 14px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      cursor:pointer;
+      user-select:none;
+      transition: transform .08s ease, border-color .08s ease, background .08s ease;
+    }
+    body[data-theme="light"] .chk{background: rgba(255,255,255,.75)}
+    .chk:hover{border-color: var(--stroke2); background: rgba(255,255,255,.06);}
+    body[data-theme="light"] .chk:hover{background: rgba(255,255,255,.92)}
+    .chk:active{transform: translateY(1px);}
+    .chk.disabled{opacity:.45; cursor:not-allowed;}
+    .chk input{width:18px;height:18px;margin:0}
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      background: rgba(0,0,0,.10);
+    }
+    body[data-theme="light"] table{background: rgba(255,255,255,.70)}
+    th, td{
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--stroke);
+      border-right: 1px solid var(--stroke);
+      font-size:12px;
+      text-align:center;
+    }
+    th{
+      position:sticky; top:0;
+      background: rgba(255,255,255,.05);
+      font-weight:950;
+      z-index:1;
+    }
+    body[data-theme="light"] th{background: rgba(0,0,0,.03)}
+    tr:last-child td{border-bottom:none}
+    td:last-child, th:last-child{border-right:none}
+    .left{text-align:left}
+    .right{text-align:right}
+    .actions{display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap}
+
+    /* Modals */
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.52);
+      display:none;
+      align-items:center; justify-content:center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .overlay.show{display:flex;}
+    .modal{
+      width:min(940px, 100%);
+      border-radius: 20px;
+      border:1px solid var(--stroke2);
+      background: linear-gradient(180deg, var(--panel), var(--panel2));
+      box-shadow: 0 30px 80px rgba(0,0,0,.55);
+      padding: 16px;
+      backdrop-filter: blur(12px);
+    }
+    body[data-theme="light"] .modal{box-shadow: 0 30px 80px rgba(0,0,0,.18)}
+    .modalhead{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--stroke);
+      margin-bottom: 10px;
+    }
+    .modalhead h3{margin:0;font-size:14px;}
+    .x{
+      width:40px; height:40px;
+      border-radius: 14px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      cursor:pointer;
+      font-weight:950;
+    }
+
+    /* KPI cards */
+    .kpis{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media(min-width:1050px){
+      .kpis{grid-template-columns: 1fr 1fr 1fr;}
+    }
+    .kpi{
+      border-radius: var(--radius);
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, var(--panel), var(--panel2));
+      box-shadow: var(--shadow);
+      padding: 14px 14px;
+    }
+    .kpi .label{color:var(--muted);font-size:12px;font-weight:850;}
+    .kpi .value{font-size:18px;font-weight:980;margin-top:6px;}
+    .kpi .hint{color:var(--muted);font-size:11px;margin-top:6px;line-height:1.25}
+
+    /* Calendar */
+    .cal{
+      display:grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .calHead{
+      display:grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .day{
+      border:1px solid var(--stroke);
+      border-radius: 16px;
+      background: rgba(255,255,255,.03);
+      padding: 10px;
+      min-height: 92px;
+      cursor:pointer;
+      transition: transform .08s ease, border-color .08s ease, background .08s ease;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    body[data-theme="light"] .day{background: rgba(255,255,255,.75)}
+    .day:hover{border-color: rgba(106,166,255,.35); background: rgba(255,255,255,.06);}
+    body[data-theme="light"] .day:hover{background: rgba(255,255,255,.92)}
+    .day:active{transform: translateY(1px);}
+    .day.off{opacity:.40; cursor:default}
+    .daynum{font-weight:950}
+    .badges{display:flex; flex-wrap:wrap; gap:6px}
+    .badge{
+      display:inline-flex; align-items:center; gap:6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 850;
+      white-space:nowrap;
+    }
+    body[data-theme="light"] .badge{background: rgba(255,255,255,.90)}
+    .badge strong{color: var(--text); font-weight:950}
+    .footnote{
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.35;
+    }
+    .mono{font-family: var(--mono);}
+  
+    /* =========
+       Mobile / Responsive upgrades (off-canvas sidebar, safer tables, better modals)
+    ========= */
+    .hamburger{ display:none; }
+
+    /* Make tables scrollable on small screens without changing logic */
+    @media(max-width:720px){
+      table{ display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+      th{ position:sticky; top:0; }
+      .checkboxes{ grid-template-columns: 1fr !important; }
+      .kpis{ grid-template-columns: 1fr !important; }
+      .grid.cols2, .grid.cols3{ grid-template-columns: 1fr !important; }
+      .topbar{ flex-direction:column; align-items:stretch; gap:10px; }
+      .status{ justify-content:flex-start; }
+      .hamburger{ display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+      .pill{ padding: 10px 12px; }
+      .btn{ border-radius: 16px; }
+      input, select, textarea{ border-radius: 16px; }
+    }
+
+    /* Off-canvas sidebar on mobile */
+    .sideOverlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.52);
+      display:none;
+      z-index: 40;
+    }
+    .sideOverlay.show{ display:block; }
+
+    @media(max-width:980px){
+      .app{ grid-template-columns: 1fr; }
+      .sidebar{
+        position:fixed;
+        top: 0; left: 0;
+        height: 100vh;
+        width: min(320px, 92vw);
+        transform: translateX(-105%);
+        transition: transform .18s ease;
+        z-index: 60;
+        border-right: 1px solid var(--stroke);
+        border-bottom: none;
+        padding-top: max(18px, env(safe-area-inset-top));
+        padding-bottom: max(18px, env(safe-area-inset-bottom));
+      }
+      .sidebar.open{ transform: translateX(0); }
+      .main{
+        padding-top: max(14px, env(safe-area-inset-top));
+        padding-bottom: max(18px, env(safe-area-inset-bottom));
+      }
+    }
+
+    
+    body.modalOpen{ overflow:hidden; }
+
+
+    /* Better modal behavior on small screens */
+    .modal{
+      max-height: calc(100vh - 24px);
+      overflow:auto;
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+  </style>
+</head>
+
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<div class="sideOverlay" id="sideOverlay" aria-hidden="true"></div>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M4 13.5c4.5-7 11.5-7 16 0" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <path d="M7 16c3-4.5 7-4.5 10 0" stroke="white" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+          <path d="M12 7v3" stroke="white" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Covoiturage</h1>
+        <div class="sub">Suivi, dettes, conseil, calendrier</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav"></nav>
+
+    <div class="sideactions">
+      <button class="btn primary" id="btnNewTrip">+ Étape</button>
+      <button class="btn primary" id="btnNewFull">Trajet complet</button>
+
+      <button class="btn" id="btnTheme">Thème</button>
+      <button class="btn" id="btnExport">Export JSON</button>
+
+      <button class="btn" id="btnImport">Import JSON</button>
+      <button class="btn danger" id="btnReset">Reset</button>
+
+      <input type="file" id="fileImport" accept=".json,application/json" style="display:none" />
+    </div>
+
+    <div class="sidehint">
+      Raccourcis : <span class="kbd">N</span> étape, <span class="kbd">Shift</span>+<span class="kbd">N</span> trajet complet, <span class="kbd">/</span> recherche, <span class="kbd">Esc</span> fermer.
+      <div style="margin-top:8px">
+        Règles : <span class="mono">Vers Tartas = 0,5</span> ; <span class="mono">Tartas→Mont = 1</span>. “Tartas seulement” exclu sur “Vers Tartas”.
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 id="viewTitle">—</h2>
+        <div class="subtitle" id="viewSub">—</div>
+      </div>
+      <div class="status">
+        
+        <button class="btn mini hamburger" id="btnMenu" type="button">☰ Menu</button>
+<span class="pill ok" id="pillSaved">Auto‑sauvegardé</span>
+        <span class="pill" id="pillTrips">0 étapes</span>
+        <span class="pill" id="pillPeople">0 participants</span>
+      </div>
+    </div>
+
+    <div id="content"></div>
+
+    <div class="footnote">
+      Données stockées localement dans le navigateur. Sauvegarde : <b>Export JSON</b>.
+    </div>
+  </main>
+</div>
+
+<!-- Modal: Step -->
+<div class="overlay" id="overlayTrip" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal">
+    <div class="modalhead">
+      <h3 id="tripModalTitle">Nouvelle étape</h3>
+      <button class="x" id="tripModalClose" aria-label="Fermer">✕</button>
+    </div>
+    <div id="tripModalBody"></div>
+  </div>
+</div>
+
+<!-- Modal: Full trip (2 steps) -->
+<div class="overlay" id="overlayFull" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal">
+    <div class="modalhead">
+      <h3>Trajet complet (Vers Tartas + Vers Mont)</h3>
+      <button class="x" id="fullModalClose" aria-label="Fermer">✕</button>
+    </div>
+    <div id="fullModalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ===========================
+   Model
+=========================== */
+const STORAGE_KEY = "covo_web_pro_plus_v1";
+const STEP = { TARTAS: "Vers Tartas", MONT: "Vers Mont" };
+const SEG  = { BEFORE: "Avant Tartas", TARTAS_ONLY: "Tartas seulement" };
+
+function uid(){ return Math.random().toString(16).slice(2) + Date.now().toString(16); }
+
+function defaultState(){
+  return {
+    theme: "dark", // "dark" | "light"
+    coeff: { [STEP.TARTAS]: 0.5, [STEP.MONT]: 1.0 },
+    importantDebtThreshold: 1.0,
+    autoYesterday: true,
+    yesterdayScope: "sameStep", // "sameStep" | "global"
+    participants: [
+      {id:uid(), name:"", city:"Labenne",    segment: SEG.BEFORE,      active:true},
+      {id:uid(), name:"", city:"Soustons",   segment: SEG.BEFORE,      active:true},
+      {id:uid(), name:"", city:"Saint-Paul", segment: SEG.BEFORE,      active:true},
+      {id:uid(), name:"", city:"Saint-Paul", segment: SEG.BEFORE,      active:true},
+      {id:uid(), name:"", city:"Saint-Paul", segment: SEG.BEFORE,      active:true},
+      {id:uid(), name:"", city:"Tartas",     segment: SEG.TARTAS_ONLY, active:true},
+    ],
+    trips: [] // {id,date,step,driverId,presentIds:[...]}
+  };
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const st = JSON.parse(raw);
+    if(!st || !Array.isArray(st.participants)) return defaultState();
+    st.theme ??= "dark";
+    st.coeff ??= { [STEP.TARTAS]: 0.5, [STEP.MONT]: 1.0 };
+    st.importantDebtThreshold ??= 1.0;
+    st.autoYesterday ??= true;
+    st.yesterdayScope ??= "sameStep";
+    st.trips ??= [];
+    return st;
+  }catch(e){
+    return defaultState();
+  }
+}
+let state = loadState();
+
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updatePills();
+}
+
+/* ===========================
+   Utils
+=========================== */
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => [...document.querySelectorAll(sel)];
+
+function fmt(x){
+  const n = Number(x || 0);
+  return n.toFixed(2).replace(".", ",");
+}
+function pById(id){ return state.participants.find(p=>p.id===id); }
+function nameOf(id){ return pById(id)?.name || ""; }
+function activeNamedParticipants(){
+  return state.participants.filter(p => p.active && p.name.trim() !== "");
+}
+function canParticipate(p, step){
+  if(!p || !p.active || !p.name.trim()) return false;
+  if(step === STEP.TARTAS && p.segment === SEG.TARTAS_ONLY) return false;
+  return true;
+}
+function lastTrip(step){
+  const trips = [...state.trips].filter(t => t.date && t.driverId);
+  trips.sort((a,b)=> (a.date||"").localeCompare(b.date||""));
+  if(trips.length === 0) return null;
+  if(state.yesterdayScope === "global") return trips[trips.length-1];
+  const same = trips.filter(t => t.step === step);
+  return same.length ? same[same.length-1] : trips[trips.length-1];
+}
+function groupTripsByDate(){
+  const map = new Map(); // date -> [trips]
+  for(const t of state.trips){
+    if(!t.date) continue;
+    if(!map.has(t.date)) map.set(t.date, []);
+    map.get(t.date).push(t);
+  }
+  for(const [d, arr] of map.entries()){
+    arr.sort((a,b)=> (a.step||"").localeCompare(b.step||""));
+    map.set(d, arr);
+  }
+  return map;
+}
+
+/* ===========================
+   Debts
+=========================== */
+function computeDebtsBrut(){
+  const debts = new Map(); // debtor -> Map creditor -> amount
+  const add = (debtor, creditor, amt) => {
+    if(!debtor || !creditor || debtor === creditor) return;
+    if(!debts.has(debtor)) debts.set(debtor, new Map());
+    const row = debts.get(debtor);
+    row.set(creditor, (row.get(creditor)||0) + amt);
+  };
+
+  for(const t of state.trips){
+    const coeff = Number(state.coeff[t.step] ?? 0);
+    const driver = pById(t.driverId);
+    if(!driver || !canParticipate(driver, t.step)) continue;
+
+    const present = new Set(t.presentIds || []);
+    if(!present.has(t.driverId)) continue;
+
+    // strip non-eligible presences
+    for(const pid of [...present]){
+      const p = pById(pid);
+      if(!p || !canParticipate(p, t.step)) present.delete(pid);
+    }
+
+    for(const pid of present){
+      if(pid === t.driverId) continue;
+      add(pid, t.driverId, coeff);
+    }
+  }
+  return debts;
+}
+function brut(debts, debtorId, creditorId){
+  return debts.get(debtorId)?.get(creditorId) || 0;
+}
+function net(debts, debtorId, creditorId){
+  const a = brut(debts, debtorId, creditorId);
+  const b = brut(debts, creditorId, debtorId);
+  return Math.max(0, a - b);
+}
+function computeBalances(debts){
+  const ids = state.participants.map(p=>p.id);
+  const credits = new Map();
+  const debits  = new Map();
+  for(const id of ids){ credits.set(id,0); debits.set(id,0); }
+  for(const d of ids){
+    for(const c of ids){
+      if(d===c) continue;
+      const amt = brut(debts, d, c);
+      if(amt){
+        debits.set(d, (debits.get(d)||0) + amt);
+        credits.set(c, (credits.get(c)||0) + amt);
+      }
+    }
+  }
+  const netBal = new Map();
+  for(const id of ids){
+    netBal.set(id, (credits.get(id)||0) - (debits.get(id)||0));
+  }
+  return {credits, debits, net: netBal};
+}
+
+/* ===========================
+   Driver suggestion
+=========================== */
+function suggestDriver(step, presentIds, yesterdayDriverId){
+  const debts = computeDebtsBrut();
+  const threshold = Number(state.importantDebtThreshold || 0);
+
+  const present = new Set(presentIds || []);
+  const eligible = state.participants.filter(p => present.has(p.id) && canParticipate(p, step));
+  if(eligible.length === 0) return { recommended:null, ranking:[], reason:"Aucun participant éligible." };
+
+  // For each candidate: how much they owe (net) to others in the planned group
+  const debtToGroup = (candId) => {
+    let sum = 0;
+    for(const other of eligible){
+      if(other.id === candId) continue;
+      sum += net(debts, candId, other.id);
+    }
+    return sum;
+  };
+
+  // Tie-breaker when the group has little/no intra-group debt:
+  // use overall net balance (more negative => should drive).
+  const balances = computeBalances(debts).net;
+  const overallNet = (candId) => Number(balances.get(candId) || 0);
+
+  const rows = eligible.map(p => ({
+    id: p.id,
+    name: p.name,
+    debtToGroup: debtToGroup(p.id),
+    overallNet: overallNet(p.id),
+    isYesterday: (yesterdayDriverId && p.id === yesterdayDriverId)
+  })).sort((a,b)=>
+      (b.debtToGroup - a.debtToGroup) ||
+      (a.overallNet - b.overallNet) || // more negative first
+      a.name.localeCompare(b.name)
+  );
+
+  const bestOverall = rows[0];
+  const bestExclYesterday = rows.find(r=>!r.isYesterday) || null;
+
+  let rec = bestOverall;
+  let reason = "";
+
+  if(yesterdayDriverId && bestOverall.isYesterday){
+    if(!bestExclYesterday){
+      rec = bestOverall;
+      reason = "Conducteur d’hier reconduit : aucune alternative éligible.";
+    }else{
+      const y = bestOverall.debtToGroup;
+      const alt = bestExclYesterday.debtToGroup;
+      if(y >= alt + threshold){
+        rec = bestOverall;
+        reason = "Conducteur d’hier reconduit : dettes importantes envers le groupe prévu.";
+      }else{
+        rec = bestExclYesterday;
+        reason = "Conducteur d’hier évité (pas 2 jours de suite), car dettes insuffisantes.";
+      }
+    }
+  }else{
+    reason = yesterdayDriverId
+      ? "Choix = dette nette envers le groupe prévu, puis solde net global, en tenant compte du conducteur d’hier."
+      : "Choix = dette nette envers le groupe prévu, puis solde net global (plus on doit, plus on doit conduire).";
+  }
+
+  return { recommended: rec, ranking: rows, reason };
+}
+
+/* ===========================
+   UI
+=========================== */
+const VIEWS = [
+  {id:"dashboard", label:"Dashboard", icon: iconDashboard},
+  {id:"calendrier", label:"Calendrier", icon: iconCalendar},
+  {id:"conseil", label:"Conseil conducteur", icon: iconSpark},
+  {id:"saisie", label:"Saisie", icon: iconList},
+  {id:"dettes", label:"Qui doit à qui", icon: iconMatrix},
+  {id:"synthese", label:"Synthèse", icon: iconChart},
+  {id:"participants", label:"Participants", icon: iconUsers},
+  {id:"parametres", label:"Paramètres", icon: iconSettings},
+];
+let currentView = "dashboard";
+let historySearch = "";
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth(); // 0..11
+
+function renderNav(){
+  const nav = $("#nav");
+  nav.innerHTML = "";
+  for(const v of VIEWS){
+    const btn = document.createElement("button");
+    btn.className = "navbtn" + (v.id === currentView ? " active" : "");
+    btn.innerHTML = `${v.icon()} <span>${v.label}</span><span class="meta">${navMeta(v.id)}</span>`;
+    btn.addEventListener("click", ()=>{ if(typeof navTo==="function") navTo(v.id); else { currentView = v.id; render(); } });
+    nav.appendChild(btn);
+  }
+}
+function navMeta(id){
+  if(id === "saisie") return state.trips.length;
+  if(id === "participants") return activeNamedParticipants().length;
+  return "";
+}
+function setHeader(title, sub){
+  $("#viewTitle").textContent = title;
+  $("#viewSub").textContent = sub;
+}
+function updatePills(){
+  $("#pillTrips").textContent = `${state.trips.length} étape${state.trips.length>1?"s":""}`;
+  $("#pillPeople").textContent = `${activeNamedParticipants().length} participant${activeNamedParticipants().length>1?"s":""}`;
+}
+function applyTheme(){
+  document.body.dataset.theme = state.theme === "light" ? "light" : "dark";
+}
+
+function render(){
+  applyTheme();
+  renderNav();
+  updatePills();
+
+  const content = $("#content");
+  content.innerHTML = "";
+
+  if(currentView === "dashboard"){
+    setHeader("Dashboard", "Vue d’ensemble rapide et points d’attention.");
+    content.appendChild(viewDashboard());
+    return;
+  }
+  if(currentView === "calendrier"){
+    setHeader("Calendrier", "Clique un jour pour voir/éditer les étapes de la date.");
+    content.appendChild(viewCalendar());
+    return;
+  }
+  if(currentView === "conseil"){
+    setHeader("Conseil conducteur", "Recommande un conducteur (dettes nettes + non‑consécutif).");
+    content.appendChild(viewConseil());
+    return;
+  }
+  if(currentView === "saisie"){
+    setHeader("Saisie", "Historique, recherche, édition, suppression.");
+    content.appendChild(viewSaisie());
+    return;
+  }
+  if(currentView === "dettes"){
+    setHeader("Qui doit à qui", "Matrice NETTE (après compensation).");
+    content.appendChild(viewDettes());
+    return;
+  }
+  if(currentView === "synthese"){
+    setHeader("Synthèse", "Crédits, dettes et solde net.");
+    content.appendChild(viewSynthese());
+    return;
+  }
+  if(currentView === "participants"){
+    setHeader("Participants", "Noms, villes, segment, actif.");
+    content.appendChild(viewParticipants());
+    return;
+  }
+  if(currentView === "parametres"){
+    setHeader("Paramètres", "Coefficients, seuil, auto “conducteur d’hier”, thème.");
+    content.appendChild(viewParametres());
+    return;
+  }
+}
+
+/* ===========================
+   Views
+=========================== */
+function kpi(label, value, hint){
+  const div = document.createElement("div");
+  div.className = "kpi";
+  div.innerHTML = `
+    <div class="label">${escapeHtml(label)}</div>
+    <div class="value">${escapeHtml(value)}</div>
+    <div class="hint">${escapeHtml(hint)}</div>
+  `;
+  return div;
+}
+function cardLine(title, htmlRight, sub="—"){
+  const div = document.createElement("div");
+  div.className = "card";
+  div.style.boxShadow = "none";
+  div.style.background = "rgba(0,0,0,.08)";
+  if(document.body.dataset.theme === "light") div.style.background = "rgba(255,255,255,.72)";
+  div.innerHTML = `
+    <div class="row" style="gap:10px; align-items:flex-start">
+      <div style="flex:1">
+        <div style="font-weight:950">${escapeHtml(title)}</div>
+        <div class="muted" style="margin-top:6px">${escapeHtml(sub)}</div>
+      </div>
+      <div style="flex:2; display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px">${htmlRight}</div>
+    </div>
+  `;
+  return div;
+}
+
+function viewDashboard(){
+  const debts = computeDebtsBrut();
+  const parts = activeNamedParticipants();
+  const {net:netBal} = computeBalances(debts);
+
+  const totalNetOutstanding = (() => {
+    let total = 0;
+    for(const a of parts){
+      for(const b of parts){
+        if(a.id === b.id) continue;
+        total += net(debts, a.id, b.id);
+      }
+    }
+    return total;
+  })();
+
+  const last = lastTrip(STEP.MONT) || lastTrip(STEP.TARTAS) || null;
+  const lastTxt = last ? `${last.date} — ${last.step} — ${nameOf(last.driverId) || "(?)"}` : "Aucune donnée";
+
+  let bestDebtor = null, bestCred = null;
+  for(const p of parts){
+    const v = netBal.get(p.id) || 0;
+    if(bestDebtor === null || v < bestDebtor.v) bestDebtor = {p, v};
+    if(bestCred === null || v > bestCred.v) bestCred = {p, v};
+  }
+
+  const kpisWrap = document.createElement("div");
+  kpisWrap.className = "kpis";
+  kpisWrap.appendChild(kpi("Étapes enregistrées", String(state.trips.length), "Une étape = un conducteur sur un segment."));
+  kpisWrap.appendChild(kpi("Dettes nettes totales", fmt(totalNetOutstanding), "Somme des dettes nettes (après compensation)."));
+  kpisWrap.appendChild(kpi("Dernière étape", lastTxt, "Référence pour l’auto “conducteur d’hier” (si activé)."));
+
+  const attention = document.createElement("div");
+  attention.className = "card";
+  attention.innerHTML = `
+    <h3>Points d’attention</h3>
+    <div class="muted" style="margin-bottom:10px">Déséquilibres et principaux flux de dettes.</div>
+  `;
+  const list = document.createElement("div");
+  list.className = "grid";
+  const credTxt = bestCred?.p ? `<span class="pill ok">On doit à <b>${escapeHtml(bestCred.p.name)}</b> : ${fmt(bestCred.v)}</span>` : `<span class="pill">—</span>`;
+  const debtTxt = bestDebtor?.p ? `<span class="pill bad"><b>${escapeHtml(bestDebtor.p.name)}</b> doit : ${fmt(-bestDebtor.v)}</span>` : `<span class="pill">—</span>`;
+  list.appendChild(cardLine("Top créditeur", credTxt, "Solde net le plus positif."));
+  list.appendChild(cardLine("Top débiteur", debtTxt, "Solde net le plus négatif."));
+
+  const rels = [];
+  for(const a of parts){
+    for(const b of parts){
+      if(a.id === b.id) continue;
+      const v = net(debts, a.id, b.id);
+      if(v > 0) rels.push({a:a.name, b:b.name, v});
+    }
+  }
+  rels.sort((x,y)=> y.v-x.v);
+  const top = rels.slice(0,5).map(x=> `${escapeHtml(x.a)} doit ${fmt(x.v)} à ${escapeHtml(x.b)}`).join(" • ") || "Aucune dette nette.";
+  list.appendChild(cardLine("Plus grosses dettes nettes", `<span class="pill">${top}</span>`, "Tri décroissant."));
+
+  attention.appendChild(list);
+
+  const grid = document.createElement("div");
+  grid.className = "grid cols2";
+  grid.appendChild(kpisWrap);
+  grid.appendChild(attention);
+
+  const quick = document.createElement("div");
+  quick.className = "card";
+  quick.innerHTML = `
+    <h3>Actions rapides</h3>
+    <div class="muted">Saisie, trajet complet, participants, conseil.</div>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn primary" id="qaNew">+ Étape</button>
+      <button class="btn primary" id="qaFull">Trajet complet</button>
+      <button class="btn" id="qaConseil">Conseil</button>
+      <button class="btn" id="qaParticipants">Participants</button>
+      <button class="btn" id="qaCalendar">Calendrier</button>
+    </div>
+  `;
+
+  const wrap = document.createElement("div");
+  wrap.className = "grid";
+  wrap.appendChild(grid);
+  wrap.appendChild(quick);
+
+  setTimeout(()=>{
+    $("#qaNew").addEventListener("click", ()=> openTripModal());
+    $("#qaFull").addEventListener("click", ()=> openFullTripModal());
+    $("#qaConseil").addEventListener("click", ()=>{if(typeof navTo==="function") navTo("conseil"); else { currentView="conseil"; render(); }});
+    $("#qaParticipants").addEventListener("click", ()=>{if(typeof navTo==="function") navTo("participants"); else { currentView="participants"; render(); }});
+    $("#qaCalendar").addEventListener("click", ()=>{if(typeof navTo==="function") navTo("calendrier"); else { currentView="calendrier"; render(); }});
+  },0);
+
+  return wrap;
+}
+
+function viewCalendar(){
+  const wrap = document.createElement("div");
+  wrap.className = "grid";
+
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const monthNames = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+  card.innerHTML = `
+    <h3>${monthNames[calMonth]} ${calYear}</h3>
+    <div class="muted">Clique un jour pour ouvrir l’historique filtré sur la date.</div>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn" id="calPrev">◀ Mois</button>
+      <button class="btn" id="calToday">Aujourd’hui</button>
+      <button class="btn" id="calNext">Mois ▶</button>
+      <button class="btn primary" id="calNew">+ Étape</button>
+      <button class="btn primary" id="calFull">Trajet complet</button>
+    </div>
+    <div class="calHead">
+      <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+    </div>
+    <div class="cal" id="calGrid"></div>
+  `;
+
+  const tripsByDate = groupTripsByDate();
+
+  function build(){
+    const grid = card.querySelector("#calGrid");
+    grid.innerHTML = "";
+
+    const first = new Date(calYear, calMonth, 1);
+    const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+
+    // JS: getDay() 0=Sun..6=Sat -> we want Mon=0..Sun=6
+    const dow = (first.getDay() + 6) % 7;
+    const totalCells = Math.ceil((dow + daysInMonth)/7) * 7;
+
+    for(let i=0;i<totalCells;i++){
+      const dayIndex = i - dow + 1; // 1..daysInMonth
+      const date = new Date(calYear, calMonth, dayIndex);
+      const inMonth = (dayIndex >= 1 && dayIndex <= daysInMonth);
+
+      const cell = document.createElement("div");
+      cell.className = "day" + (inMonth ? "" : " off");
+
+      if(!inMonth){
+        cell.innerHTML = `<div class="daynum">${date.getDate()}</div><div class="badges"></div>`;
+        grid.appendChild(cell);
+        continue;
+      }
+
+      const yyyy = calYear;
+      const mm = String(calMonth+1).padStart(2,"0");
+      const dd = String(dayIndex).padStart(2,"0");
+      const iso = `${yyyy}-${mm}-${dd}`;
+      const arr = tripsByDate.get(iso) || [];
+      const stepCount = arr.length;
+      const drivers = [...new Set(arr.map(t=>nameOf(t.driverId)).filter(Boolean))];
+
+      const badges = [];
+      if(stepCount){
+        badges.push(`<span class="badge"><strong>${stepCount}</strong> étape${stepCount>1?"s":""}</span>`);
+        if(drivers.length){
+          badges.push(`<span class="badge">Conducteur(s) : <strong>${escapeHtml(drivers.slice(0,2).join(", "))}${drivers.length>2?"…":""}</strong></span>`);
+        }
+      }else{
+        badges.push(`<span class="badge">—</span>`);
+      }
+
+      cell.innerHTML = `<div class="daynum">${dayIndex}</div><div class="badges">${badges.join("")}</div>`;
+      cell.addEventListener("click", ()=>{
+        historySearch = iso;
+        currentView = "saisie";
+        render();
+        setTimeout(()=>{ const s = document.querySelector("#h_search"); if(s) s.value = iso; }, 0);
+      });
+
+      grid.appendChild(cell);
+    }
+  }
+
+  setTimeout(()=>{
+    card.querySelector("#calPrev").addEventListener("click", ()=>{
+      calMonth -= 1;
+      if(calMonth < 0){ calMonth = 11; calYear -= 1; }
+      render();
+    });
+    card.querySelector("#calNext").addEventListener("click", ()=>{
+      calMonth += 1;
+      if(calMonth > 11){ calMonth = 0; calYear += 1; }
+      render();
+    });
+    card.querySelector("#calToday").addEventListener("click", ()=>{
+      const d = new Date();
+      calYear = d.getFullYear(); calMonth = d.getMonth();
+      render();
+    });
+    card.querySelector("#calNew").addEventListener("click", ()=> openTripModal());
+    card.querySelector("#calFull").addEventListener("click", ()=> openFullTripModal());
+    build();
+  },0);
+
+  wrap.appendChild(card);
+  return wrap;
+}
+
+function viewConseil(){
+  const parts = activeNamedParticipants();
+
+  // Empty-state: no participants named
+  if(parts.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "card";
+    empty.innerHTML = `
+      <h3>Conseil conducteur</h3>
+      <div class="muted" style="margin-top:6px">
+        Pour afficher un conseil, commence par renseigner les <b>noms</b> des participants.
+      </div>
+      <div class="muted" style="margin-top:10px">
+        Étapes recommandées :
+        <ol style="margin:8px 0 0 18px; padding:0">
+          <li>Va dans <b>Participants</b> et renseigne les noms.</li>
+          <li>Enregistre quelques trajets dans <b>Saisie</b> (ou <b>Trajet complet</b>) pour créer de l’historique.</li>
+          <li>Reviens ici : le conseil sera instantané.</li>
+        </ol>
+      </div>
+      <div class="actions" style="margin-top:14px; justify-content:flex-start">
+        <button class="btn primary" id="goParticipants">Participants</button>
+        <button class="btn" id="goSaisie">Saisie</button>
+      </div>
+    `;
+    setTimeout(()=>{
+      empty.querySelector("#goParticipants").addEventListener("click", ()=>{ if(typeof navTo==="function") navTo("participants"); else { currentView="participants"; render(); } });
+      empty.querySelector("#goSaisie").addEventListener("click", ()=>{ currentView="saisie"; render(); });
+    },0);
+    return empty;
+  }
+
+  const wrap = document.createElement("div");
+  wrap.className = "grid cols2";
+
+  const left = document.createElement("div");
+  left.className = "card";
+  left.innerHTML = `
+    <h3>1) Paramètres</h3>
+    <div class="muted">
+      Le conseil utilise : <b>présents cochés</b> + <b>historique</b> (dettes).
+      Par défaut, tous les présents sont cochés pour que tu aies une recommandation immédiatement.
+    </div>
+
+    <div class="field">
+      <label>Étape</label>
+      <select id="c_step">
+        <option value="${STEP.TARTAS}">${STEP.TARTAS}</option>
+        <option value="${STEP.MONT}" selected>${STEP.MONT}</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Conducteur d’hier</label>
+      <select id="c_yesterday"></select>
+      <div class="muted" style="margin-top:8px" id="c_yesterday_hint"></div>
+    </div>
+
+    <div class="field">
+      <label>Seuil “dettes importantes” (unités)</label>
+      <input id="c_thr" type="number" min="0" step="0.5" value="${state.importantDebtThreshold}">
+      <div class="muted" style="margin-top:8px">
+        Sert uniquement à autoriser “hier” à reconduire s’il doit vraiment beaucoup au groupe.
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px; box-shadow:none; background:rgba(0,0,0,.08)">
+      <div style="font-weight:950">Comment est calculé le conseil ?</div>
+      <div class="muted" style="margin-top:8px; line-height:1.35">
+        On classe les candidats présents par :
+        <ol style="margin:8px 0 0 18px; padding:0">
+          <li><b>Dettes nettes envers le groupe coché</b> (plus on doit, plus on doit conduire).</li>
+          <li>En cas d’égalité : <b>solde net global</b> (plus négatif = doit plus = prioritaire).</li>
+          <li>Règle d’hier : on évite 2 jours de suite, sauf dettes importantes.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top:12px; justify-content:flex-start">
+      <button class="btn" id="c_goDebts">Voir “Qui doit à qui”</button>
+      <button class="btn" id="c_goSaisie">Ouvrir l’historique</button>
+    </div>
+  `;
+
+  const right = document.createElement("div");
+  right.className = "card";
+  right.innerHTML = `
+    <h3>2) Présents prévus</h3>
+    <div class="muted">
+      Coche les participants prévus. Le résultat se met à jour automatiquement.
+    </div>
+
+    <div class="actions" style="margin-top:10px; justify-content:flex-start">
+      <button class="btn mini" id="c_all">Tout cocher</button>
+      <button class="btn mini" id="c_none">Tout décocher</button>
+    </div>
+
+    <div class="checkboxes" id="c_pres" style="margin-top:8px"></div>
+
+    <div style="margin-top:12px" id="c_result"></div>
+    <div style="margin-top:12px" id="c_rank"></div>
+  `;
+
+  wrap.appendChild(left);
+  wrap.appendChild(right);
+
+  // Query within the view (never global here)
+  const stepEl = left.querySelector("#c_step");
+  const ySel   = left.querySelector("#c_yesterday");
+  const thrInp = left.querySelector("#c_thr");
+  const yHint  = left.querySelector("#c_yesterday_hint");
+
+  const presBox = right.querySelector("#c_pres");
+  const resBox  = right.querySelector("#c_result");
+  const rankBox = right.querySelector("#c_rank");
+
+  const btnAll  = right.querySelector("#c_all");
+  const btnNone = right.querySelector("#c_none");
+
+  function buildYesterdayOptions(step){
+    ySel.innerHTML = "";
+    ySel.appendChild(new Option("— (non renseigné) —", ""));
+    for(const p of parts){
+      if(!canParticipate(p, step)) continue;
+      ySel.appendChild(new Option(p.name, p.id));
+    }
+
+    if(state.autoYesterday){
+      const lt = lastTrip(step);
+      if(lt && lt.driverId){
+        yHint.textContent = `Auto : dernier conducteur (${state.yesterdayScope === "global" ? "global" : "même étape"}) = ${nameOf(lt.driverId) || "(?)"} (${lt.date}).`;
+        ySel.value = lt.driverId;
+      }else{
+        yHint.textContent = "Auto : aucune étape précédente trouvée.";
+      }
+    }else{
+      yHint.textContent = "Auto désactivé.";
+    }
+  }
+
+  function buildPresence(step, mode="all"){
+    presBox.innerHTML = "";
+
+    for(const p of parts){
+      const disabled = !canParticipate(p, step);
+      const div = document.createElement("div");
+      div.className = "chk" + (disabled ? " disabled" : "");
+      div.dataset.pid = p.id;
+
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.disabled = disabled;
+      if(mode === "all") input.checked = !disabled;
+
+      const label = document.createElement("div");
+      label.textContent = p.name;
+
+      div.appendChild(input);
+      div.appendChild(label);
+
+      div.addEventListener("click", (ev)=>{
+        if(disabled) return;
+        if(ev.target.tagName !== "INPUT"){
+          input.checked = !input.checked;
+        }
+        compute();
+      });
+
+      presBox.appendChild(div);
+    }
+  }
+
+  function getPresentIds(){
+    return [...presBox.querySelectorAll(".chk")]
+      .filter(x => x.querySelector("input")?.checked)
+      .map(x => x.dataset.pid);
+  }
+
+  function compute(){
+    state.importantDebtThreshold = Number(thrInp.value || 0);
+    saveState();
+
+    const step = stepEl.value;
+    const presentIds = getPresentIds();
+
+    if(presentIds.length === 0){
+      resBox.innerHTML = `<span class="pill warn">Coche au moins un participant.</span>`;
+      rankBox.innerHTML = "";
+      return;
+    }
+
+    const out = suggestDriver(step, presentIds, ySel.value || "");
+
+    const hasHistory = (state.trips || []).length > 0;
+    const historyNote = hasHistory
+      ? ""
+      : `<div class="muted" style="margin-top:10px">Note : historique vide → recommandation basée sur la règle “hier” et le solde global (0 partout). Ajoute 2–3 jours de saisie pour un conseil plus pertinent.</div>`;
+
+    if(!out.recommended){
+      resBox.innerHTML = `<span class="pill warn">${escapeHtml(out.reason)}</span>${historyNote}`;
+      rankBox.innerHTML = "";
+      return;
+    }
+
+    resBox.innerHTML = `
+      <div class="row">
+        <span class="pill ok">Conducteur conseillé : <b>${escapeHtml(out.recommended.name)}</b></span>
+        <span class="pill">Dettes envers ce groupe : <b>${fmt(out.recommended.debtToGroup)}</b></span>
+        <span class="pill">Solde net global : <b>${fmt(out.recommended.overallNet)}</b></span>
+      </div>
+      <div class="muted" style="margin-top:10px">${escapeHtml(out.reason)}</div>
+      ${historyNote}
+    `;
+
+    const table = document.createElement("table");
+    table.innerHTML = `
+      <thead><tr>
+        <th class="left">Candidat</th>
+        <th>Hier</th>
+        <th class="right">Dettes groupe</th>
+        <th class="right">Solde net</th>
+      </tr></thead>
+      <tbody></tbody>
+    `;
+    const tb = table.querySelector("tbody");
+
+    for(const r of out.ranking){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="left">${escapeHtml(r.name)}</td>
+        <td>${r.isYesterday ? '<span class="pill bad">Oui</span>' : '—'}</td>
+        <td class="right">${fmt(r.debtToGroup)}</td>
+        <td class="right">${fmt(r.overallNet)}</td>
+      `;
+      tb.appendChild(tr);
+    }
+    rankBox.innerHTML = "";
+    rankBox.appendChild(table);
+  }
+
+  // Events
+  stepEl.addEventListener("change", ()=>{
+    buildYesterdayOptions(stepEl.value);
+    buildPresence(stepEl.value, "all");
+    compute();
+  });
+
+  ySel.addEventListener("change", compute);
+  thrInp.addEventListener("input", compute);
+
+  btnAll.addEventListener("click", ()=>{
+    buildPresence(stepEl.value, "all");
+    compute();
+  });
+
+  btnNone.addEventListener("click", ()=>{
+    [...presBox.querySelectorAll("input")].forEach(i => { if(!i.disabled) i.checked = false; });
+    compute();
+  });
+
+  left.querySelector("#c_goDebts").addEventListener("click", ()=>{ if(typeof navTo==="function") navTo("dettes"); else { currentView="dettes"; render(); } });
+  left.querySelector("#c_goSaisie").addEventListener("click", ()=>{ currentView="saisie"; render(); });
+
+  // Initial render
+  buildYesterdayOptions(stepEl.value);
+  buildPresence(stepEl.value, "all");
+  compute();
+
+  return wrap;
+}
+
+function viewSaisie(){
+  const wrap = document.createElement("div");
+  wrap.className = "grid";
+
+  const top = document.createElement("div");
+  top.className = "card";
+  top.innerHTML = `
+    <h3>Historique</h3>
+    <div class="muted">Recherche, édition, suppression. Un “trajet complet” = 2 étapes.</div>
+    <div class="row" style="margin-top:10px">
+      <div class="field" style="flex:2">
+        <label>Recherche (date, étape, conducteur, présent)</label>
+        <input id="h_search" placeholder="Ex: 2026-02, Vers Mont, Nico…" value="${escapeAttr(historySearch)}">
+      </div>
+      <div style="flex:1; display:flex; align-items:flex-end; gap:12px">
+        <button class="btn primary" id="h_new">+ Étape</button>
+        <button class="btn primary" id="h_full">Trajet complet</button>
+      </div>
+    </div>
+  `;
+  wrap.appendChild(top);
+
+  const tableCard = document.createElement("div");
+  tableCard.className = "card";
+  tableCard.innerHTML = `<h3>Étapes</h3><div id="h_table"></div>`;
+  wrap.appendChild(tableCard);
+
+  function renderTable(){
+    const q = (historySearch || "").trim().toLowerCase();
+    const trips = [...state.trips].sort((a,b)=> (a.date||"").localeCompare(b.date||"") || (a.step||"").localeCompare(b.step||""));
+    const filtered = trips.filter(t=>{
+      if(!q) return true;
+      const driver = nameOf(t.driverId).toLowerCase();
+      const presents = (t.presentIds||[]).map(nameOf).join(", ").toLowerCase();
+      const blob = `${t.date||""} ${t.step||""} ${driver} ${presents}`.toLowerCase();
+      return blob.includes(q);
+    });
+
+    const node = $("#h_table");
+    if(filtered.length === 0){
+      node.innerHTML = `<span class="pill warn">Aucune étape ne correspond à la recherche.</span>`;
+      return;
+    }
+
+    const table = document.createElement("table");
+    table.innerHTML = `
+      <thead><tr>
+        <th>Date</th>
+        <th>Étape</th>
+        <th class="left">Conducteur</th>
+        <th class="left">Présents</th>
+        <th>Actions</th>
+      </tr></thead>
+      <tbody></tbody>
+    `;
+    const tb = table.querySelector("tbody");
+
+    for(const t of filtered){
+      const tr = document.createElement("tr");
+      const driver = nameOf(t.driverId) || "(?)";
+      const presents = (t.presentIds||[]).map(nameOf).filter(Boolean).join(", ");
+      tr.innerHTML = `
+        <td>${escapeHtml(t.date||"")}</td>
+        <td>${escapeHtml(t.step||"")}</td>
+        <td class="left">${escapeHtml(driver)}</td>
+        <td class="left">${escapeHtml(presents)}</td>
+        <td>
+          <div class="actions">
+            <button class="btn mini" data-act="edit" data-id="${t.id}">Éditer</button>
+            <button class="btn mini danger" data-act="del" data-id="${t.id}">Supprimer</button>
+          </div>
+        </td>
+      `;
+      tb.appendChild(tr);
+    }
+    node.innerHTML = "";
+    node.appendChild(table);
+
+    node.querySelectorAll("button[data-act]").forEach(b=>{
+      b.addEventListener("click", ()=>{
+        const act = b.dataset.act;
+        const id = b.dataset.id;
+        if(act === "edit") openTripModal(id);
+        if(act === "del"){
+          if(confirm("Supprimer cette étape ?")){
+            state.trips = state.trips.filter(x=>x.id!==id);
+            saveState();
+            renderTable();
+            updatePills();
+          }
+        }
+      });
+    });
+  }
+
+  setTimeout(()=>{
+    $("#h_new").addEventListener("click", ()=> openTripModal());
+    $("#h_full").addEventListener("click", ()=> openFullTripModal());
+    $("#h_search").addEventListener("input", (e)=>{
+      historySearch = e.target.value;
+      renderTable();
+    });
+    renderTable();
+  },0);
+
+  return wrap;
+}
+
+function viewDettes(){
+  const debts = computeDebtsBrut();
+  const parts = activeNamedParticipants();
+
+  const card = document.createElement("div");
+  card.className = "grid";
+
+  const top = document.createElement("div");
+  top.className = "card";
+  top.innerHTML = `
+    <h3>Matrice NETTE</h3>
+    <div class="muted">Ligne = débiteur, colonne = créancier. Valeurs nettes après compensation.</div>
+  `;
+  card.appendChild(top);
+
+  const body = document.createElement("div");
+  body.className = "card";
+
+  if(parts.length === 0){
+    body.innerHTML = `<span class="pill warn">Renseigne les noms dans “Participants”.</span>`;
+    card.appendChild(body);
+    return card;
+  }
+
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  const hr = document.createElement("tr");
+  hr.innerHTML = `<th class="left">Doit \\ À</th>` + parts.map(p=>`<th>${escapeHtml(p.name)}</th>`).join("");
+  thead.appendChild(hr);
+  table.appendChild(thead);
+
+  const tb = document.createElement("tbody");
+  for(const deb of parts){
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="left">${escapeHtml(deb.name)}</td>`;
+    for(const cred of parts){
+      if(deb.id === cred.id){
+        tr.innerHTML += `<td>—</td>`;
+      }else{
+        const v = net(debts, deb.id, cred.id);
+        tr.innerHTML += `<td class="right">${v>0 ? fmt(v) : ""}</td>`;
+      }
+    }
+    tb.appendChild(tr);
+  }
+  table.appendChild(tb);
+
+  body.appendChild(table);
+
+  // Summary
+  const rels = [];
+  for(const a of parts){
+    for(const b of parts){
+      if(a.id === b.id) continue;
+      const v = net(debts, a.id, b.id);
+      if(v>0) rels.push({a:a.name, b:b.name, v});
+    }
+  }
+  rels.sort((x,y)=> y.v-x.v);
+
+  const summary = document.createElement("div");
+  summary.className = "footnote";
+  summary.innerHTML = rels.length
+    ? `<span class="pill">Top dettes : ${rels.slice(0,12).map(x=>`${escapeHtml(x.a)}→${escapeHtml(x.b)} (${fmt(x.v)})`).join(" • ")}</span>`
+    : `<span class="pill ok">Aucune dette nette (tout est compensé).</span>`;
+
+  card.appendChild(body);
+  card.appendChild(summary);
+  return card;
+}
+
+function viewSynthese(){
+  const debts = computeDebtsBrut();
+  const parts = activeNamedParticipants();
+  const {credits, debits, net:netBal} = computeBalances(debts);
+
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <h3>Synthèse</h3>
+    <div class="muted">Solde net = crédits (on te doit) − dettes (tu dois).</div>
+    <div id="synTable" style="margin-top:10px"></div>
+  `;
+
+  const node = card.querySelector("#synTable");
+  if(parts.length === 0){
+    node.innerHTML = `<span class="pill warn">Renseigne les noms dans “Participants”.</span>`;
+    return card;
+  }
+
+  const rows = parts.map(p=>({
+    name:p.name, city:p.city||"",
+    credits: credits.get(p.id)||0,
+    debits: debits.get(p.id)||0,
+    net: netBal.get(p.id)||0
+  })).sort((a,b)=> b.net-a.net);
+
+  const table = document.createElement("table");
+  table.innerHTML = `
+    <thead><tr>
+      <th class="left">Nom</th>
+      <th class="left">Ville</th>
+      <th class="right">Crédits</th>
+      <th class="right">Dettes</th>
+      <th class="right">Solde net</th>
+    </tr></thead>
+    <tbody></tbody>
+  `;
+  const tb = table.querySelector("tbody");
+  for(const r of rows){
+    const status = r.net>0 ? `<span class="pill ok">On te doit</span>`
+                 : r.net<0 ? `<span class="pill bad">Tu dois</span>`
+                 : `<span class="pill">Équilibré</span>`;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="left">${escapeHtml(r.name)}</td>
+      <td class="left">${escapeHtml(r.city)}</td>
+      <td class="right">${fmt(r.credits)}</td>
+      <td class="right">${fmt(r.debits)}</td>
+      <td class="right">${fmt(r.net)}<div style="margin-top:6px">${status}</div></td>
+    `;
+    tb.appendChild(tr);
+  }
+  node.appendChild(table);
+  return card;
+}
+
+function viewParticipants(){
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <h3>Participants</h3>
+    <div class="muted">Les lignes sans nom sont ignorées. Segment “Tartas seulement” = exclu sur “Vers Tartas”.</div>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn primary" id="p_add">+ Ajouter</button>
+      <button class="btn" id="p_reset">Réinitialiser</button>
+    </div>
+    <div style="margin-top:12px" id="p_table"></div>
+  `;
+
+  function renderTable(){
+    const node = card.querySelector("#p_table");
+    const table = document.createElement("table");
+    table.innerHTML = `
+      <thead><tr>
+        <th>#</th>
+        <th class="left">Nom</th>
+        <th class="left">Ville</th>
+        <th>Segment</th>
+        <th>Actif</th>
+        <th>Action</th>
+      </tr></thead>
+      <tbody></tbody>
+    `;
+    const tb = table.querySelector("tbody");
+
+    state.participants.forEach((p, idx)=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${idx+1}</td>
+        <td class="left"><input value="${escapeAttr(p.name||"")}" placeholder="Nom"></td>
+        <td class="left"><input value="${escapeAttr(p.city||"")}" placeholder="Ville"></td>
+        <td>
+          <select>
+            <option value="${SEG.BEFORE}" ${p.segment===SEG.BEFORE?"selected":""}>${SEG.BEFORE}</option>
+            <option value="${SEG.TARTAS_ONLY}" ${p.segment===SEG.TARTAS_ONLY?"selected":""}>${SEG.TARTAS_ONLY}</option>
+          </select>
+        </td>
+        <td>
+          <select>
+            <option value="1" ${p.active?"selected":""}>1</option>
+            <option value="0" ${!p.active?"selected":""}>0</option>
+          </select>
+        </td>
+        <td><button class="btn mini danger">Supprimer</button></td>
+      `;
+      const [nameInp, cityInp] = tr.querySelectorAll("input");
+      const [segSel, actSel] = tr.querySelectorAll("select");
+      const delBtn = tr.querySelector("button");
+
+      nameInp.addEventListener("input", ()=>{ p.name = nameInp.value; saveState(); renderNav(); updatePills(); });
+      cityInp.addEventListener("input", ()=>{ p.city = cityInp.value; saveState(); });
+      segSel.addEventListener("change", ()=>{ p.segment = segSel.value; saveState(); });
+      actSel.addEventListener("change", ()=>{ p.active = (actSel.value==="1"); saveState(); render(); });
+
+      delBtn.addEventListener("click", ()=>{
+        if(confirm("Supprimer ce participant ?")){
+          for(const t of state.trips){
+            if(t.driverId === p.id) t.driverId = "";
+            t.presentIds = (t.presentIds||[]).filter(x=>x!==p.id);
+          }
+          state.participants = state.participants.filter(x=>x.id!==p.id);
+          saveState();
+          renderTable();
+          updatePills();
+        }
+      });
+
+      tb.appendChild(tr);
+    });
+
+    node.innerHTML = "";
+    node.appendChild(table);
+  }
+
+  setTimeout(()=>{
+    card.querySelector("#p_add").addEventListener("click", ()=>{
+      state.participants.push({id:uid(), name:"", city:"", segment:SEG.BEFORE, active:true});
+      saveState();
+      renderTable();
+      updatePills();
+    });
+    card.querySelector("#p_reset").addEventListener("click", ()=>{
+      if(confirm("Réinitialiser la liste des participants (sans effacer l’historique) ?")){
+        const def = defaultState();
+        state.participants = def.participants;
+        saveState();
+        renderTable();
+        updatePills();
+      }
+    });
+    renderTable();
+  },0);
+
+  return card;
+}
+
+function viewParametres(){
+  const card = document.createElement("div");
+  card.className = "grid cols2";
+
+  const a = document.createElement("div");
+  a.className = "card";
+  a.innerHTML = `
+    <h3>Coefficients</h3>
+    <div class="muted">Ajuste uniquement si votre règle change.</div>
+    <div class="field">
+      <label>Coeff — Vers Tartas</label>
+      <input id="k_t" type="number" min="0" step="0.1" value="${state.coeff[STEP.TARTAS]}">
+    </div>
+    <div class="field">
+      <label>Coeff — Vers Mont (Tartas → Mont)</label>
+      <input id="k_m" type="number" min="0" step="0.1" value="${state.coeff[STEP.MONT]}">
+    </div>
+    <div class="field">
+      <label>Thème</label>
+      <select id="k_theme">
+        <option value="dark" ${state.theme==="dark"?"selected":""}>Sombre</option>
+        <option value="light" ${state.theme==="light"?"selected":""}>Clair</option>
+      </select>
+    </div>
+  `;
+
+  const b = document.createElement("div");
+  b.className = "card";
+  b.innerHTML = `
+    <h3>Règle “conducteur d’hier”</h3>
+    <div class="muted">Évite la conduite consécutive, sauf dettes importantes.</div>
+    <div class="field">
+      <label>Seuil “dettes importantes” (unités)</label>
+      <input id="k_thr" type="number" min="0" step="0.5" value="${state.importantDebtThreshold}">
+    </div>
+    <div class="field">
+      <label>Auto‑détection du conducteur d’hier</label>
+      <select id="k_auto">
+        <option value="1" ${state.autoYesterday?"selected":""}>Activée</option>
+        <option value="0" ${!state.autoYesterday?"selected":""}>Désactivée</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Périmètre “d’hier”</label>
+      <select id="k_scope">
+        <option value="sameStep" ${state.yesterdayScope==="sameStep"?"selected":""}>Même étape (recommandé)</option>
+        <option value="global" ${state.yesterdayScope==="global"?"selected":""}>Global</option>
+      </select>
+      <div class="muted" style="margin-top:8px">“Même étape” = évite qu’une personne conduise 2 jours de suite sur le même segment.</div>
+    </div>
+  `;
+
+  card.appendChild(a);
+  card.appendChild(b);
+
+  setTimeout(()=>{
+    const kt = $("#k_t"), km = $("#k_m"), kth = $("#k_thr"), ka = $("#k_auto"), ks = $("#k_scope"), kthm = $("#k_theme");
+    function sync(){
+      state.coeff[STEP.TARTAS] = Number(kt.value || 0.5);
+      state.coeff[STEP.MONT]   = Number(km.value || 1.0);
+      state.importantDebtThreshold = Number(kth.value || 0);
+      state.autoYesterday = (ka.value === "1");
+      state.yesterdayScope = ks.value;
+      state.theme = kthm.value;
+      saveState();
+      applyTheme();
+    }
+    [kt, km, kth].forEach(x=> x.addEventListener("input", sync));
+    [ka, ks, kthm].forEach(x=> x.addEventListener("change", sync));
+  },0);
+
+  return card;
+}
+
+/* ===========================
+   Modal: Step editor
+=========================== */
+const overlayTrip = $("#overlayTrip");
+const modalTitle = $("#tripModalTitle");
+const modalBody = $("#tripModalBody");
+
+function openTripModal(tripId=null){
+  const parts = activeNamedParticipants();
+  const editing = tripId ? state.trips.find(t=>t.id===tripId) : null;
+
+  const data = editing ? {
+    date: editing.date || "",
+    step: editing.step || STEP.MONT,
+    driverId: editing.driverId || "",
+    presentIds: new Set(editing.presentIds || [])
+  } : {
+    date: new Date().toISOString().slice(0,10),
+    step: STEP.MONT,
+    driverId: "",
+    presentIds: new Set()
+  };
+
+  modalTitle.textContent = editing ? "Éditer une étape" : "Nouvelle étape";
+  modalBody.innerHTML = `
+    <div class="grid cols2">
+      <div class="card" style="box-shadow:none; background:rgba(0,0,0,.08)">
+        <h3 style="margin-bottom:6px">Détails</h3>
+        <div class="muted">Le conducteur doit être coché comme présent.</div>
+        <div class="field">
+          <label>Date</label>
+          <input id="m_date" type="date" value="${escapeAttr(data.date)}">
+        </div>
+        <div class="field">
+          <label>Étape</label>
+          <select id="m_step">
+            <option value="${STEP.TARTAS}" ${data.step===STEP.TARTAS?"selected":""}>${STEP.TARTAS}</option>
+            <option value="${STEP.MONT}" ${data.step===STEP.MONT?"selected":""}>${STEP.MONT}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Conducteur</label>
+          <select id="m_driver"></select>
+        </div>
+      </div>
+      <div class="card" style="box-shadow:none; background:rgba(0,0,0,.08)">
+        <h3 style="margin-bottom:6px">Présents</h3>
+        <div class="muted">Coche tous les présents (y compris conducteur).</div>
+        <div class="checkboxes" id="m_pres"></div>
+        <div style="margin-top:12px" id="m_msg"></div>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn primary" id="m_save">${editing ? "Mettre à jour" : "Ajouter"}</button>
+          <button class="btn" id="m_cancel">Annuler</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const stepSel = modalBody.querySelector("#m_step");
+  const driverSel = modalBody.querySelector("#m_driver");
+  const presBox = modalBody.querySelector("#m_pres");
+  const msg = modalBody.querySelector("#m_msg");
+
+  function show(text, type="warn"){
+    const cls = type==="ok" ? "ok" : type==="bad" ? "bad" : "warn";
+    msg.innerHTML = `<span class="pill ${cls}">${escapeHtml(text)}</span>`;
+  }
+  function clearMsg(){ msg.innerHTML = ""; }
+
+  function rebuild(){
+    const step = stepSel.value;
+    driverSel.innerHTML = "";
+    driverSel.appendChild(new Option("— choisir —", ""));
+    for(const p of parts){
+      if(!canParticipate(p, step)) continue;
+      driverSel.appendChild(new Option(p.name, p.id));
+    }
+    if(data.driverId) driverSel.value = data.driverId;
+
+    presBox.innerHTML = "";
+    for(const p of parts){
+      const disabled = !canParticipate(p, step);
+      const div = document.createElement("div");
+      div.className = "chk" + (disabled ? " disabled" : "");
+      const checked = data.presentIds.has(p.id);
+      div.innerHTML = `<input type="checkbox" ${checked?"checked":""} ${disabled?"disabled":""}><div>${escapeHtml(p.name)}</div>`;
+      div.dataset.pid = p.id;
+      div.addEventListener("click", (ev)=>{
+        if(disabled) return;
+        const input = div.querySelector("input");
+        if(ev.target.tagName !== "INPUT") input.checked = !input.checked;
+        if(input.checked) data.presentIds.add(p.id);
+        else data.presentIds.delete(p.id);
+        clearMsg();
+      });
+      presBox.appendChild(div);
+    }
+  }
+
+  stepSel.addEventListener("change", ()=>{
+    const step = stepSel.value;
+    for(const pid of [...data.presentIds]){
+      const p = pById(pid);
+      if(!canParticipate(p, step)) data.presentIds.delete(pid);
+    }
+    const drv = pById(driverSel.value);
+    if(drv && !canParticipate(drv, step)) driverSel.value = "";
+    data.step = step;
+    rebuild();
+    clearMsg();
+  });
+
+  rebuild();
+
+  modalBody.querySelector("#m_cancel").addEventListener("click", closeTripModal);
+  modalBody.querySelector("#m_save").addEventListener("click", ()=>{
+    clearMsg();
+    const date = modalBody.querySelector("#m_date").value;
+    const step = stepSel.value;
+    const driverId = driverSel.value;
+    const presentIds = [...data.presentIds];
+
+    if(!date || !driverId){ show("Merci de renseigner la date et le conducteur.", "bad"); return; }
+    if(!data.presentIds.has(driverId)){ show("Le conducteur doit être coché comme présent.", "bad"); return; }
+    const drv = pById(driverId);
+    if(!drv || !canParticipate(drv, step)){ show("Conducteur invalide pour cette étape.", "bad"); return; }
+
+    const filtered = presentIds.filter(pid=>{
+      const p = pById(pid);
+      return p && canParticipate(p, step);
+    });
+
+    if(editing){
+      editing.date = date;
+      editing.step = step;
+      editing.driverId = driverId;
+      editing.presentIds = filtered;
+    }else{
+      state.trips.push({id: uid(), date, step, driverId, presentIds: filtered});
+    }
+    saveState();
+    closeTripModal();
+    render();
+  });
+
+  document.body.classList.add("modalOpen");
+  overlayTrip.classList.add("show");
+  overlayTrip.setAttribute("aria-hidden", "false");
+  $("#tripModalClose").focus();
+}
+function closeTripModal(){
+  overlayTrip.classList.remove("show");
+  overlayTrip.setAttribute("aria-hidden", "true");
+  modalBody.innerHTML = "";
+  if(!overlayFull.classList.contains("show")) document.body.classList.remove("modalOpen");
+}
+
+/* ===========================
+   Modal: Full trip (2 steps)
+=========================== */
+const overlayFull = $("#overlayFull");
+const fullBody = $("#fullModalBody");
+
+function openFullTripModal(){
+  const parts = activeNamedParticipants();
+
+  const data = {
+    date: new Date().toISOString().slice(0,10),
+    driverT: "",
+    driverM: "",
+    samePresence: true,
+    presT: new Set(),
+    presM: new Set(),
+  };
+
+  fullBody.innerHTML = `
+    <div class="grid">
+      <div class="card" style="box-shadow:none; background:rgba(0,0,0,.08)">
+        <h3 style="margin-bottom:6px">Paramètres</h3>
+        <div class="row">
+          <div class="field">
+            <label>Date</label>
+            <input id="f_date" type="date" value="${escapeAttr(data.date)}">
+          </div>
+          <div class="field">
+            <label>Présents identiques sur les 2 étapes</label>
+            <select id="f_same">
+              <option value="1" selected>Oui</option>
+              <option value="0">Non</option>
+            </select>
+          </div>
+        </div>
+        <div class="muted">Un “trajet complet” crée 2 étapes : <b>Vers Tartas</b> (0,5) et <b>Vers Mont</b> (1).</div>
+      </div>
+
+      <div class="grid cols2">
+        <div class="card" style="box-shadow:none; background:rgba(0,0,0,.08)">
+          <h3>Étape 1 — Vers Tartas</h3>
+          <div class="field">
+            <label>Conducteur (hors “Tartas seulement”)</label>
+            <select id="f_driverT"></select>
+          </div>
+          <div class="muted">Coche les présents “Avant Tartas” (le conducteur doit être présent).</div>
+          <div class="checkboxes" id="f_presT"></div>
+        </div>
+
+        <div class="card" style="box-shadow:none; background:rgba(0,0,0,.08)">
+          <h3>Étape 2 — Vers Mont</h3>
+          <div class="field">
+            <label>Conducteur</label>
+            <select id="f_driverM"></select>
+          </div>
+          <div class="muted">Coche les présents (le conducteur doit être présent).</div>
+          <div class="checkboxes" id="f_presM"></div>
+        </div>
+      </div>
+
+      <div class="card" style="box-shadow:none; background:rgba(0,0,0,.08)">
+        <div id="f_msg"></div>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn primary" id="f_save">Ajouter le trajet complet</button>
+          <button class="btn" id="f_cancel">Annuler</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const msg = fullBody.querySelector("#f_msg");
+  const show = (text, type="warn")=>{
+    const cls = type==="ok" ? "ok" : type==="bad" ? "bad" : "warn";
+    msg.innerHTML = `<span class="pill ${cls}">${escapeHtml(text)}</span>`;
+  };
+  const clear = ()=>{ msg.innerHTML = ""; };
+
+  const dateInp = fullBody.querySelector("#f_date");
+  const sameSel = fullBody.querySelector("#f_same");
+  const drvT = fullBody.querySelector("#f_driverT");
+  const drvM = fullBody.querySelector("#f_driverM");
+  const presT = fullBody.querySelector("#f_presT");
+  const presM = fullBody.querySelector("#f_presM");
+
+  function rebuildDrivers(){
+    drvT.innerHTML = "";
+    drvM.innerHTML = "";
+    drvT.appendChild(new Option("— choisir —",""));
+    drvM.appendChild(new Option("— choisir —",""));
+
+    for(const p of parts){
+      if(canParticipate(p, STEP.TARTAS)) drvT.appendChild(new Option(p.name, p.id));
+      if(canParticipate(p, STEP.MONT))   drvM.appendChild(new Option(p.name, p.id));
+    }
+  }
+
+  function rebuildPresence(){
+    presT.innerHTML = "";
+    presM.innerHTML = "";
+    for(const p of parts){
+      // Step Tartas
+      const disT = !canParticipate(p, STEP.TARTAS);
+      const divT = document.createElement("div");
+      divT.className = "chk" + (disT ? " disabled" : "");
+      divT.innerHTML = `<input type="checkbox" ${disT?"disabled":""}><div>${escapeHtml(p.name)}</div>`;
+      divT.dataset.pid = p.id;
+      divT.addEventListener("click", (ev)=>{
+        if(disT) return;
+        const input = divT.querySelector("input");
+        if(ev.target.tagName !== "INPUT") input.checked = !input.checked;
+        if(input.checked) data.presT.add(p.id); else data.presT.delete(p.id);
+        if(data.samePresence){
+          // mirror into M
+          const box = presM.querySelector(`.chk[data-pid="${p.id}"] input`);
+          if(box && !box.disabled){ box.checked = input.checked; }
+          if(input.checked) data.presM.add(p.id); else data.presM.delete(p.id);
+        }
+        clear();
+      });
+      presT.appendChild(divT);
+
+      // Step Mont
+      const disM = !canParticipate(p, STEP.MONT);
+      const divM = document.createElement("div");
+      divM.className = "chk" + (disM ? " disabled" : "");
+      divM.innerHTML = `<input type="checkbox" ${disM?"disabled":""}><div>${escapeHtml(p.name)}</div>`;
+      divM.dataset.pid = p.id;
+      divM.addEventListener("click", (ev)=>{
+        if(disM) return;
+        const input = divM.querySelector("input");
+        if(ev.target.tagName !== "INPUT") input.checked = !input.checked;
+        if(input.checked) data.presM.add(p.id); else data.presM.delete(p.id);
+        if(data.samePresence){
+          // mirror into T (only if eligible)
+          const box = presT.querySelector(`.chk[data-pid="${p.id}"] input`);
+          if(box && !box.disabled){ box.checked = input.checked; }
+          if(input.checked) data.presT.add(p.id); else data.presT.delete(p.id);
+        }
+        clear();
+      });
+      presM.appendChild(divM);
+    }
+  }
+
+  sameSel.addEventListener("change", ()=>{
+    data.samePresence = (sameSel.value === "1");
+    clear();
+  });
+
+  rebuildDrivers();
+  rebuildPresence();
+
+  fullBody.querySelector("#f_cancel").addEventListener("click", closeFullTripModal);
+  fullBody.querySelector("#f_save").addEventListener("click", ()=>{
+    clear();
+    const date = dateInp.value;
+    const driverT = drvT.value;
+    const driverM = drvM.value;
+
+    if(!date){ show("Merci de renseigner la date.", "bad"); return; }
+    if(!driverT || !driverM){ show("Merci de choisir les 2 conducteurs (Vers Tartas et Vers Mont).", "bad"); return; }
+
+    // Ensure drivers are present
+    if(!data.presT.has(driverT)){ show("Étape Vers Tartas : le conducteur doit être coché comme présent.", "bad"); return; }
+    if(!data.presM.has(driverM)){ show("Étape Vers Mont : le conducteur doit être coché comme présent.", "bad"); return; }
+
+    const drvTObj = pById(driverT), drvMObj = pById(driverM);
+    if(!drvTObj || !canParticipate(drvTObj, STEP.TARTAS)){ show("Conducteur Vers Tartas invalide (segment 'Tartas seulement' interdit).", "bad"); return; }
+    if(!drvMObj || !canParticipate(drvMObj, STEP.MONT)){ show("Conducteur Vers Mont invalide.", "bad"); return; }
+
+    // Filter presences to eligibility
+    const presTFiltered = [...data.presT].filter(pid=>{
+      const p = pById(pid); return p && canParticipate(p, STEP.TARTAS);
+    });
+    const presMFiltered = [...data.presM].filter(pid=>{
+      const p = pById(pid); return p && canParticipate(p, STEP.MONT);
+    });
+
+    state.trips.push({id: uid(), date, step: STEP.TARTAS, driverId: driverT, presentIds: presTFiltered});
+    state.trips.push({id: uid(), date, step: STEP.MONT,   driverId: driverM, presentIds: presMFiltered});
+    saveState();
+    closeFullTripModal();
+    render();
+  });
+
+  document.body.classList.add("modalOpen");
+  overlayFull.classList.add("show");
+  overlayFull.setAttribute("aria-hidden", "false");
+  $("#fullModalClose").focus();
+}
+function closeFullTripModal(){
+  overlayFull.classList.remove("show");
+  overlayFull.setAttribute("aria-hidden", "true");
+  fullBody.innerHTML = "";
+  if(!overlayTrip.classList.contains("show")) document.body.classList.remove("modalOpen");
+}
+
+/* ===========================
+   Global actions
+=========================== */
+function downloadBlob(text, filename, mime){
+  const blob = new Blob([text], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+$("#btnExport").addEventListener("click", ()=>{
+  downloadBlob(JSON.stringify(state, null, 2), "covoiturage_backup.json", "application/json");
+});
+$("#btnImport").addEventListener("click", ()=> $("#fileImport").click());
+$("#fileImport").addEventListener("change", async (e)=>{
+  const f = e.target.files?.[0];
+  if(!f) return;
+  try{
+    const st = JSON.parse(await f.text());
+    if(!st || !Array.isArray(st.participants)) throw new Error("participants manquants");
+    st.theme ??= "dark";
+    st.coeff ??= { [STEP.TARTAS]: 0.5, [STEP.MONT]: 1.0 };
+    st.importantDebtThreshold ??= 1.0;
+    st.autoYesterday ??= true;
+    st.yesterdayScope ??= "sameStep";
+    st.trips ??= [];
+    state = st;
+    saveState();
+    render();
+    alert("Import OK.");
+  }catch(err){
+    alert("Import impossible : " + (err?.message || "erreur"));
+  }finally{
+    e.target.value = "";
+  }
+});
+
+$("#btnReset").addEventListener("click", ()=>{
+  if(confirm("Réinitialiser toutes les données ?")){
+    state = defaultState();
+    saveState();
+    render();
+  }
+});
+
+$("#btnTheme").addEventListener("click", ()=>{
+  state.theme = (state.theme === "light") ? "dark" : "light";
+  saveState();
+  applyTheme();
+});
+
+$("#btnNewTrip").addEventListener("click", ()=> openTripModal());
+$("#btnNewFull").addEventListener("click", ()=> openFullTripModal());
+$("#tripModalClose").addEventListener("click", closeTripModal);
+$("#fullModalClose").addEventListener("click", closeFullTripModal);
+
+overlayTrip.addEventListener("click", (e)=>{ if(e.target === overlayTrip) closeTripModal(); });
+overlayFull.addEventListener("click", (e)=>{ if(e.target === overlayFull) closeFullTripModal(); });
+
+/* keyboard shortcuts */
+document.addEventListener("keydown", (e)=>{
+  if(e.key === "Escape"){
+    if(overlayTrip.classList.contains("show")) closeTripModal();
+    if(overlayFull.classList.contains("show")) closeFullTripModal();
+  }
+  const tag = document.activeElement?.tagName;
+  const typing = (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT");
+  if(!typing && e.key.toLowerCase() === "n" && !e.metaKey && !e.ctrlKey){
+    if(e.shiftKey) openFullTripModal();
+    else openTripModal();
+  }
+  if(!typing && e.key === "/"){
+    e.preventDefault();
+    if(typeof navTo==="function") navTo("saisie"); else { currentView = "saisie";
+    render(); }
+    setTimeout(()=>{ const s = document.querySelector("#h_search"); if(s) s.focus(); }, 50);
+  }
+});
+
+/* ===========================
+   Escapes & icons
+=========================== */
+function escapeHtml(s){
+  return String(s ?? "").replace(/[&<>"']/g, (c)=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function escapeAttr(s){ return escapeHtml(s).replace(/"/g, "&quot;"); }
+
+function iconDashboard(){ return `<svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M4 13.5V6.5A2.5 2.5 0 0 1 6.5 4h2.5v9.5H4Z" stroke="white" stroke-width="2" opacity=".9"/><path d="M10 20V10h4v10h-4Z" stroke="white" stroke-width="2"/><path d="M15 20V7h2.5A2.5 2.5 0 0 1 20 9.5V20h-5Z" stroke="white" stroke-width="2" opacity=".9"/></svg>`; }
+function iconCalendar(){ return `<svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M7 3v3M17 3v3" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M4 7h16" stroke="white" stroke-width="2" opacity=".9"/><path d="M6 5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" stroke="white" stroke-width="2"/><path d="M8 11h3M13 11h3M8 15h3M13 15h3" stroke="white" stroke-width="2" opacity=".9" stroke-linecap="round"/></svg>`; }
+function iconSpark(){ return `<svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M12 2l1.2 4.2L17.4 8 13.2 9.2 12 13.4 10.8 9.2 6.6 8l4.2-1.8L12 2Z" stroke="white" stroke-width="2"/><path d="M5 14l.8 2.8L8.6 18l-2.8.8L5 21.6l-.8-2.8L1.4 18l2.8-1.2L5 14Z" stroke="white" stroke-width="2" opacity=".85"/><path d="M19 13l.9 3 3.1 1-3.1 1-0.9 3-1-3-3-1 3-1 1-3Z" stroke="white" stroke-width="2" opacity=".85"/></svg>`; }
+function iconList(){ return `<svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M7 6h14M7 12h14M7 18h14" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M3 6h.01M3 12h.01M3 18h.01" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>`; }
+function iconMatrix(){ return `<svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4V4Z" stroke="white" stroke-width="2"/><path d="M4 10h16M4 16h16M10 4v16M16 4v16" stroke="white" stroke-width="2" opacity=".9"/></svg>`; }
+function iconChart(){ return `<svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M4 19V5" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M6.5 17l4-6 3 3 4.5-7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 19H4" stroke="white" stroke-width="2" stroke-linecap="round" opacity=".9"/></svg>`; }
+function iconUsers(){ return `<svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M16 11a4 4 0 1 0-8 0" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M4 20c1.5-4 14.5-4 16 0" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M19 8.5a3 3 0 0 1 0 5" stroke="white" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg>`; }
+function iconSettings(){ return `<svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="white" stroke-width="2"/><path d="M19.4 15a7.9 7.9 0 0 0 .1-1 7.9 7.9 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a8.2 8.2 0 0 0-1.7-1L15 4h-6l-.3 2.9a8.2 8.2 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.9 7.9 0 0 0-.1 1 7.9 7.9 0 0 0 .1 1l-2 1.6 2 3.4 2.4-1a8.2 8.2 0 0 0 1.7 1L9 20h6l.3-2.9a8.2 8.2 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6Z" stroke="white" stroke-width="2" opacity=".9"/></svg>`; }
+
+/* ===========================
+   Init
+=========================== */
+
+/* ===========================
+   Mobile: off-canvas sidebar
+=========================== */
+function openSidebar(){
+  const sb = document.querySelector(".sidebar");
+  const ov = document.querySelector("#sideOverlay");
+  if(!sb || !ov) return;
+  sb.classList.add("open");
+  ov.classList.add("show");
+  ov.setAttribute("aria-hidden","false");
+}
+function closeSidebar(){
+  const sb = document.querySelector(".sidebar");
+  const ov = document.querySelector("#sideOverlay");
+  if(!sb || !ov) return;
+  sb.classList.remove("open");
+  ov.classList.remove("show");
+  ov.setAttribute("aria-hidden","true");
+}
+
+function isMobileLayout(){
+  return window.matchMedia && window.matchMedia("(max-width:980px)").matches;
+}
+
+document.addEventListener("click", (e)=>{
+  const t = e.target;
+  if(t && t.id === "btnMenu"){
+    openSidebar();
+  }
+});
+
+const sideOverlay = document.querySelector("#sideOverlay");
+if(sideOverlay){
+  sideOverlay.addEventListener("click", ()=> closeSidebar());
+}
+
+window.addEventListener("resize", ()=>{
+  // If we leave mobile layout, ensure sidebar is reset
+  if(!isMobileLayout()){
+    closeSidebar();
+  }
+});
+
+// When navigating on mobile, close sidebar for better UX
+function navTo(viewId){
+  currentView = viewId;
+  render();
+  if(isMobileLayout()) closeSidebar();
+}
+
+
+applyTheme();
+render();
+</script>
+</body>
+</html>

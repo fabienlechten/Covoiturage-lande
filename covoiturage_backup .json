@@ -1,0 +1,236 @@
+{
+  "coeff": {
+    "Vers Tartas": 0.35,
+    "Vers Mont": 1
+  },
+  "importantDebtThreshold": 3,
+  "participants": [
+    {
+      "id": "920bdef5a354219b95227589",
+      "name": "Gwladys",
+      "city": "Labenne",
+      "segment": "Avant Tartas",
+      "active": false
+    },
+    {
+      "id": "0a799913e9f1319b95227589",
+      "name": "Fab",
+      "city": "Soustons",
+      "segment": "Avant Tartas",
+      "active": true
+    },
+    {
+      "id": "f4ac09d83da57819b95227589",
+      "name": "Nico",
+      "city": "Saint-Paul-lès-Dax",
+      "segment": "Avant Tartas",
+      "active": true
+    },
+    {
+      "id": "33a5cf3221d49819b95227589",
+      "name": "Bonko",
+      "city": "Saint-Paul-lès-Dax",
+      "segment": "Avant Tartas",
+      "active": true
+    },
+    {
+      "id": "2cd24d3959ee719b95227589",
+      "name": "Maryse",
+      "city": "Saint-Paul-lès-Dax",
+      "segment": "Avant Tartas",
+      "active": false
+    },
+    {
+      "id": "e164f9a1df6cc819b95227589",
+      "name": "Taï2",
+      "city": "Tartas",
+      "segment": "Tartas seulement",
+      "active": true
+    }
+  ],
+  "trips": [
+    {
+      "id": "570136577dfc619b952516ae",
+      "date": "2026-01-05",
+      "step": "Vers Mont",
+      "driverId": "f4ac09d83da57819b95227589",
+      "presentIds": [
+        "0a799913e9f1319b95227589",
+        "f4ac09d83da57819b95227589"
+      ]
+    },
+    {
+      "id": "88189b0c384a719b95254102",
+      "date": "2026-01-06",
+      "step": "Vers Mont",
+      "driverId": "f4ac09d83da57819b95227589",
+      "presentIds": [
+        "f4ac09d83da57819b95227589",
+        "33a5cf3221d49819b95227589"
+      ]
+    },
+    {
+      "id": "03e409cc18a1a819b9525769a",
+      "date": "2026-01-07",
+      "step": "Vers Mont",
+      "driverId": "0a799913e9f1319b95227589",
+      "presentIds": [
+        "0a799913e9f1319b95227589",
+        "f4ac09d83da57819b95227589",
+        "33a5cf3221d49819b95227589"
+      ]
+    },
+    {
+      "id": "2a1f4c32a710b19ba7f8a331",
+      "date": "2026-01-08",
+      "step": "Vers Mont",
+      "driverId": "33a5cf3221d49819b95227589",
+      "presentIds": [
+        "f4ac09d83da57819b95227589",
+        "33a5cf3221d49819b95227589"
+      ]
+    },
+    {
+      "id": "203a0ddc134ff819ba7f8c51c",
+      "date": "2026-01-09",
+      "step": "Vers Mont",
+      "driverId": "f4ac09d83da57819b95227589",
+      "presentIds": [
+        "f4ac09d83da57819b95227589",
+        "33a5cf3221d49819b95227589"
+      ]
+    },
+    {
+      "id": "72bd2367e8b5619bb418753b",
+      "date": "2026-01-12",
+      "step": "Vers Mont",
+      "driverId": "33a5cf3221d49819b95227589",
+      "presentIds": [
+        "0a799913e9f1319b95227589",
+        "f4ac09d83da57819b95227589",
+        "33a5cf3221d49819b95227589",
+        "e164f9a1df6cc819b95227589"
+      ]
+    },
+    {
+      "id": "0bfb581674d1219bb423c66c",
+      "date": "2026-01-13",
+      "step": "Vers Mont",
+      "driverId": "0a799913e9f1319b95227589",
+      "presentIds": [
+        "33a5cf3221d49819b95227589",
+        "f4ac09d83da57819b95227589",
+        "0a799913e9f1319b95227589"
+      ]
+    },
+    {
+      "id": "014c710dbf45919bbb3b21d2",
+      "date": "2026-01-14",
+      "step": "Vers Tartas",
+      "driverId": "f4ac09d83da57819b95227589",
+      "presentIds": [
+        "0a799913e9f1319b95227589",
+        "f4ac09d83da57819b95227589",
+        "33a5cf3221d49819b95227589"
+      ]
+    },
+    {
+      "id": "272c4cba5efd919bbb3b5449",
+      "date": "2026-01-14",
+      "step": "Vers Mont",
+      "driverId": "e164f9a1df6cc819b95227589",
+      "presentIds": [
+        "0a799913e9f1319b95227589",
+        "f4ac09d83da57819b95227589",
+        "33a5cf3221d49819b95227589",
+        "e164f9a1df6cc819b95227589"
+      ]
+    },
+    {
+      "id": "bf30b709e484c819bc04c5a4c",
+      "date": "2026-01-15",
+      "step": "Vers Mont",
+      "driverId": "33a5cf3221d49819b95227589",
+      "presentIds": [
+        "f4ac09d83da57819b95227589",
+        "33a5cf3221d49819b95227589",
+        "e164f9a1df6cc819b95227589"
+      ]
+    },
+    {
+      "id": "82dc489b51c7519bd4c2e90d",
+      "date": "2026-01-16",
+      "step": "Vers Mont",
+      "driverId": "0a799913e9f1319b95227589",
+      "presentIds": [
+        "0a799913e9f1319b95227589",
+        "33a5cf3221d49819b95227589",
+        "e164f9a1df6cc819b95227589"
+      ]
+    },
+    {
+      "id": "1aec210692c4119bd4c350b8",
+      "date": "2026-01-19",
+      "step": "Vers Mont",
+      "driverId": "f4ac09d83da57819b95227589",
+      "presentIds": [
+        "f4ac09d83da57819b95227589",
+        "33a5cf3221d49819b95227589",
+        "e164f9a1df6cc819b95227589"
+      ]
+    },
+    {
+      "id": "9a5b7ebf3b52119be682dcd6",
+      "date": "2026-01-20",
+      "step": "Vers Mont",
+      "driverId": "33a5cf3221d49819b95227589",
+      "presentIds": [
+        "33a5cf3221d49819b95227589",
+        "f4ac09d83da57819b95227589"
+      ]
+    },
+    {
+      "id": "0e083ceec336f819be682fe3e",
+      "date": "2026-01-21",
+      "step": "Vers Mont",
+      "driverId": "33a5cf3221d49819b95227589",
+      "presentIds": [
+        "f4ac09d83da57819b95227589",
+        "33a5cf3221d49819b95227589"
+      ]
+    },
+    {
+      "id": "d52199a2504c319be68320d3",
+      "date": "2026-01-22",
+      "step": "Vers Mont",
+      "driverId": "33a5cf3221d49819b95227589",
+      "presentIds": [
+        "f4ac09d83da57819b95227589",
+        "33a5cf3221d49819b95227589"
+      ]
+    },
+    {
+      "id": "2b20c8b5338cb19c00a0c14c",
+      "date": "2026-01-27",
+      "step": "Vers Mont",
+      "driverId": "33a5cf3221d49819b95227589",
+      "presentIds": [
+        "0a799913e9f1319b95227589",
+        "33a5cf3221d49819b95227589"
+      ]
+    },
+    {
+      "id": "010521dc973cf19c033e2f9b",
+      "date": "2026-01-28",
+      "step": "Vers Mont",
+      "driverId": "f4ac09d83da57819b95227589",
+      "presentIds": [
+        "33a5cf3221d49819b95227589",
+        "f4ac09d83da57819b95227589"
+      ]
+    }
+  ],
+  "autoYesterday": true,
+  "yesterdayScope": "sameStep",
+  "theme": "dark"
+}
